@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rutinas Gimnasio Personal</title>
+
+  <link rel="icon" type="image/png" href="Logo gym.png">
+  <link rel="apple-touch-icon" href="Logo gym.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#4285f4">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rutinas">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbarInner">
+      <div>
+        <h1>Mis Rutinas Matías Henquin</h1>
+      </div>
+      <div class="topActions">
+        <button id="btnViewRoutines" class="btn btnLight viewTab active" data-view="routines">Rutinas</button>
+        <button id="btnViewExercises" class="btn btnLight viewTab" data-view="exercises">Ejercicios</button>
+        <button id="btnReload" class="btn btnLight">Recargar</button>
+        <button id="btnNewRoutine" class="btn btnPrimaryAlt">Nueva rutina</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside id="routinesSidebar" class="sidebar card">
+      <div class="sidebarHeader">
+        <h2>Mis rutinas</h2>
+        <span id="routineCount" class="pill">0</span>
+      </div>
+      <div id="routineList" class="routineList"></div>
+    </aside>
+
+    <section id="routinesView" class="workspace appView active">
+      <div id="statusBar" class="statusBar">Inicializando aplicación...</div>
+
+      <section class="card routineHeaderCard">
+        <div>
+          <p class="eyebrow" id="routineIdLabel">Sin rutina seleccionada</p>
+          <h2 id="routineTitle">Seleccioná una rutina</h2>
+          <p id="routineMeta" class="metaText">La rutina se cargará desde Google Sheets.</p>
+        </div>
+        <div class="routineActions">
+          <button id="btnAddExercise" class="btn btnPrimary" disabled>Agregar ejercicio</button>
+          <button id="btnPrint" class="btn btnSecondary" disabled>Imprimir PDF</button>
+        </div>
+      </section>
+
+      <section class="card tableCard">
+        <div class="tableTop">
+          <div>
+            <h3>Vista de rutina</h3>
+            <p>Editá las celdas directamente. Al salir de la celda se guarda en Sheets.</p>
+          </div>
+          <div id="fieldLegend" class="fieldLegend"></div>
+        </div>
+        <div id="routineTableWrap" class="tableWrap emptyState">
+          Elegí una rutina para verla acá.
+        </div>
+      </section>
+    </section>
+
+    <section id="exercisesView" class="workspace exercisesWorkspace appView" hidden>
+      <div id="exerciseStatusBar" class="statusBar">Catalogo de ejercicios listo.</div>
+      <section class="card exercisesPanel">
+        <div class="exercisesTop">
+          <div>
+            <p class="eyebrow">Catalogo</p>
+            <h2>Ejercicios</h2>
+            <p class="metaText">Administracion de la hoja 02 Ejercicios.</p>
+          </div>
+          <button id="btnNewExercise" class="btn btnPrimary">Nuevo ejercicio</button>
+        </div>
+        <div class="exerciseSearchRow">
+          <input id="exerciseSearch" type="search" placeholder="Buscar por nombre">
+        </div>
+        <div id="exercisesSection" class="exercisesSection"></div>
+      </section>
+    </section>
+  </main>
+
+  <div id="newRoutineModal" class="modalBackdrop" hidden>
+    <div class="modal card">
+      <div class="modalHeader">
+        <h2>Nueva rutina</h2>
+        <button class="iconButton" data-close-modal="newRoutineModal">×</button>
+      </div>
+      <form id="newRoutineForm" class="formGrid">
+        <label>Nombre rutina
+          <input name="nombreRutina" required value="Nueva rutina personal">
+        </label>
+        <label>Persona
+          <input name="persona" value="Matias Henquin">
+        </label>
+        <label>Objetivo
+          <input name="objetivo" value="Hipertrofia">
+        </label>
+        <label>Cantidad semanas
+          <input name="cantidadSemanas" type="number" min="1" max="9" value="4">
+        </label>
+        <label>Cantidad días
+          <input name="cantidadDias" type="number" min="1" max="7" value="3">
+        </label>
+        <label>Campo C1
+          <input name="c1Label" value="S">
+        </label>
+        <label>Campo C2
+          <input name="c2Label" value="R">
+        </label>
+        <label>Campo C3
+          <input name="c3Label" value="KG">
+        </label>
+        <label class="full">Observaciones
+          <textarea name="observaciones">Rutina creada desde la aplicación</textarea>
+        </label>
+        <div class="modalActions full">
+          <button type="button" class="btn btnSecondary" data-close-modal="newRoutineModal">Cancelar</button>
+          <button type="submit" class="btn btnPrimary">Crear rutina</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="addExerciseModal" class="modalBackdrop" hidden>
+    <div class="modal card">
+      <div class="modalHeader">
+        <h2>Agregar ejercicio</h2>
+        <button class="iconButton" data-close-modal="addExerciseModal">×</button>
+      </div>
+      <form id="addExerciseForm" class="formGrid">
+        <label>Día
+          <select name="dia" id="addExerciseDay"></select>
+        </label>
+        <label>Ejercicio del catálogo
+          <select name="idEjercicio" id="exerciseSelect"></select>
+        </label>
+        <label class="full">Nombre manual
+          <input name="ejercicioManual" id="exerciseManual" placeholder="Ejercicio nuevo o nombre personalizado">
+        </label>
+        <label class="full">Observación
+          <textarea name="observacion" placeholder="Notas de técnica, descanso, método, etc."></textarea>
+        </label>
+        <div class="modalActions full">
+          <button type="button" class="btn btnSecondary" data-close-modal="addExerciseModal">Cancelar</button>
+          <button type="submit" class="btn btnPrimary">Agregar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="exerciseFormModal" class="modalBackdrop" hidden>
+    <div class="modal card exerciseModal">
+      <div class="modalHeader">
+        <h2 id="exerciseFormTitle">Nuevo ejercicio</h2>
+        <button class="iconButton" data-close-modal="exerciseFormModal">Ã—</button>
+      </div>
+      <form id="exerciseForm" class="formGrid">
+        <input type="hidden" name="idEjercicio" id="exerciseFormId">
+        <label class="full">Nombre ejercicio
+          <input name="nombreEjercicio" id="exerciseFormName" required>
+        </label>
+        <label>Grupo muscular
+          <input name="grupoMuscular" id="exerciseFormGroup" list="exerciseGroupOptions" required>
+        </label>
+        <label>Equipamiento
+          <input name="equipamiento" id="exerciseFormEquipment">
+        </label>
+        <label>Tipo
+          <input name="tipo" id="exerciseFormType">
+        </label>
+        <label>Activo
+          <select name="activo" id="exerciseFormActive">
+            <option value="TRUE">TRUE</option>
+            <option value="FALSE">FALSE</option>
+          </select>
+        </label>
+        <datalist id="exerciseGroupOptions"></datalist>
+        <div class="modalActions full">
+          <button type="button" class="btn btnSecondary" data-close-modal="exerciseFormModal">Cancelar</button>
+          <button type="submit" class="btn btnPrimary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

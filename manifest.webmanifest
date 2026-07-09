@@ -1,0 +1,25 @@
+{
+  "name": "Rutinas Gimnasio Personal",
+  "short_name": "Rutinas",
+  "description": "Aplicacion personal para cargar, editar e imprimir rutinas de gimnasio.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eeeeee",
+  "theme_color": "#4285f4",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "Logo gym.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "Logo gym.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
